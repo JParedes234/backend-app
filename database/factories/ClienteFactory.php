@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\Cliente;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**
@@ -16,8 +17,12 @@ class ClienteFactory extends Factory
      */
     public function definition(): array
     {
+        $cliente = Cliente::factory()->create();
+
         return [
-            //
+            'nombres' => $cliente->id,
+            'email' => $this->faker->unique()->safeEmail,
+            'passwordd' => '123456',
         ];
     }
 }

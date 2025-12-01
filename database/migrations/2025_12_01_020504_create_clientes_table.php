@@ -13,7 +13,9 @@ return new class extends Migration
     {
         Schema::create('clientes', function (Blueprint $table) {
             $table->id();
-            $table->timestamps();
+            $table->string('nombres', 30);
+            $table->string('correo', 30)->unique();
+            $table->string('passwordd', 20);
         });
     }
 
