@@ -10,6 +10,10 @@ class Cliente extends Model
     /** @use HasFactory<\Database\Factories\ClienteFactory> */
     use HasFactory;
 
+    protected $table = 'cliente';
+
+    public $timestamps = false;
+
     protected $fillable = [
         'nombres',
         'correo',
