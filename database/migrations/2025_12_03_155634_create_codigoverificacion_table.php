@@ -1,0 +1,29 @@
+<?php
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('CodigoVerificacion', function (Blueprint $table) {
+            $table->unsignedBigInteger('idCliente');
+            $table->char('Codigo', 4);
+            $table->time('FechaCaducidad');
+            $table->foreign('idCliente')->references('id')->on('cliente')->onDelete('cascade');
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('CodigoVerificacion');
+    }
+};
