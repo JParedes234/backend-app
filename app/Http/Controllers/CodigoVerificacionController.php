@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\Cliente;
 use App\Models\CodigoVerificacion;
+use Illuminate\Container\Attributes\Log;
 use Illuminate\Http\Request;
 
 class CodigoVerificacionController extends Controller
@@ -27,5 +28,28 @@ class CodigoVerificacionController extends Controller
         ]);
 
         return response()->json(['codigoverificacion' => $codigoVerificacion], 201);
+    }
+
+    public function verify(Request $request)
+    {
+        $codigoVerificacion = CodigoVerificacion::where('idcliente', $request->id)
+                                ->orderBy('fechacaducidad', 'desc')
+                                ->first();
+
+        if (!$codigoVerificacion) {
+            return response()->json(['error' => 'Código no encontrado'], 404);
+        }
+
+        if($codigoVerificacion->Codigo != $request->codigo) {
+            return response()->json(['error' => 'Código incorrecto'], 401);
+        }
+
+        $tiempoRestante = now()->diffInMinutes($codigoVerificacion->FechaCaducidad);
+        
+        return response()->json(
+            [
+                'mensaje' => "Código encontrado",
+                'minutos_restantes' => $tiempoRestante % 60
+            ], 201);
     }
 }

@@ -9,5 +9,6 @@ Route::prefix('v1')->group(function () {
         Route::post('/', [ClienteController::class, 'register']);
         Route::get('/login', [ClienteController::class, 'login']);
         Route::post('/codigo', [CodigoVerificacionController::class, 'register']);
+        Route::post('/codigo/verificar', [CodigoVerificacionController::class, 'verify']);
     });
 });
