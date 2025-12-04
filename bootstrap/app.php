@@ -16,16 +16,16 @@ return Application::configure(basePath: dirname(__DIR__))
         //
     })
     ->withExceptions(function (Exceptions $exceptions) {
-        $exceptions->renderable(function (ValidationException $e, $request) {
-            $errors = $e->errors();
+        // $exceptions->renderable(function (ValidationException $e, $request) {
+        //     $errors = $e->errors();
             
-            $firstField = array_key_first($errors);
-            $firstMessage = $errors[$firstField][0];
+        //     $firstField = array_key_first($errors);
+        //     $firstMessage = $errors[$firstField][0];
 
-            $message = "Faltan campos obligatorios. El campo '{$firstField}' es obligatorio.";
+        //     $message = "Faltan campos obligatorios. El campo '{$firstField}' es obligatorio.";
 
-            return ApiResponse::error($message, 400);
-        });
+        //     return ApiResponse::error($message, 400);
+        // });
         // $exceptions->renderable(function (ValidationException $e, $request) {
         //     return response()->json([
         //         'message' => 'Datos inválidos',

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Helpers\ApiResponse;
 use App\Models\Cliente;
 use App\Models\CodigoVerificacion;
 use Illuminate\Container\Attributes\Log;
@@ -11,11 +12,14 @@ class CodigoVerificacionController extends Controller
 {
     public function register(Request $request)
     {
+        if (!$request->correo)
+            return ApiResponse::error("El parámetro 'correo' es obligatorio.", 400);
+
         $cliente = Cliente::where('correo', $request->correo)
                     ->first();
 
         if (!$cliente) {
-            return response()->json(['error' => 'Correo no esta registrado'], 404);
+            return ApiResponse::error("El correo no esta registrado.", 404);
         }
 
         $codigo = rand(1000, 9999);
@@ -27,7 +31,7 @@ class CodigoVerificacionController extends Controller
             'FechaCaducidad' => $fechaCaducidad,
         ]);
 
-        return response()->json(['codigoverificacion' => $codigoVerificacion], 201);
+        return ApiResponse::success('Código de verificación generado y enviado.', [$codigoVerificacion]);
     }
 
     public function verify(Request $request)
@@ -37,19 +41,23 @@ class CodigoVerificacionController extends Controller
                                 ->first();
 
         if (!$codigoVerificacion) {
-            return response()->json(['error' => 'Código no encontrado'], 404);
+            return ApiResponse::error("El código ingresado no se ha encontrado.", 404);
         }
 
         if($codigoVerificacion->Codigo != $request->codigo) {
-            return response()->json(['error' => 'Código incorrecto'], 401);
+            return ApiResponse::error("El código ingresado no es válido.", 401);
+
         }
 
         $tiempoRestante = now()->diffInMinutes($codigoVerificacion->FechaCaducidad);
+
+        if ($tiempoRestante < 0) {
+            return ApiResponse::error("El código ha expirado.", 404);
+        }
+
+        $cliente = Cliente::where('id', $codigoVerificacion->idCliente)
+                    ->first();
         
-        return response()->json(
-            [
-                'mensaje' => "Código encontrado",
-                'minutos_restantes' => $tiempoRestante % 60
-            ], 201);
+        return ApiResponse::success('Código verificado correctamente.', [$cliente]);
     }
 }
